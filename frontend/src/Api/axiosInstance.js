@@ -1,15 +1,10 @@
-// axios library import (pehle terminal me: npm i axios)
 import axios from "axios";
 
-// axios.create() ek customized axios banata hai jisme settings pehle se lagi hoti hain
 const api = axios.create({
-  // .env se backend ka common URL aa raha hai
-  // Vite me env variable aise padhte hain: import.meta.env.NAAM
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000/api",
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
   withCredentials: true,
 
   headers: {
-    // Backend ko bata rahe hain ki hum JSON data bhej rahe hain
     "Content-Type": "application/json",
   },
 });
@@ -51,5 +46,4 @@ api.interceptors.response.use(
   },
 );
 
-// Export kar rahe hain taaki dusri files me import kar sake
 export default api;

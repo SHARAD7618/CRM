@@ -1,4 +1,3 @@
-// src/constants/loginPageData.js
 
 export const features = [
   "Capture and manage leads",

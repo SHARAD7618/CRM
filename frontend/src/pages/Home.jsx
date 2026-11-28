@@ -108,7 +108,7 @@ export default function Home() {
   };
 
   const handleLogout = async () => {
-    try { await logoutUser(); } catch { /* Expired sessions can still be cleared locally. */ }
+    try { await logoutUser(); } catch {}
     localStorage.removeItem("accessToken"); localStorage.removeItem("user"); window.location.assign("/login");
   };
 

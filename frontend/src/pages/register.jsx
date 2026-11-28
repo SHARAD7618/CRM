@@ -30,7 +30,6 @@ export default function Register() {
       if (step === 0) {
         setStep(1);
       } else if (step === 1) {
-        // This calls POST /api/auth/register, which creates the pending user and emails an OTP.
         await registerUser({ username: username.trim(), email: mail.trim().toLowerCase() });
         setStep(2);
       } else if (step === 2) {

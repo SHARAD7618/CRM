@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: crp-api
+    name: crm-api
     runtime: node
     rootDir: Backend
     buildCommand: npm install
