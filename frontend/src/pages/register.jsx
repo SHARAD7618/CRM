@@ -20,18 +20,21 @@ export default function Register() {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [verified, setVerified] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
     setError("");
+    setNotice("");
     try {
       if (step === 0) {
         setStep(1);
       } else if (step === 1) {
-        await registerUser({ username: username.trim(), email: mail.trim().toLowerCase() });
+        const response = await registerUser({ username: username.trim(), email: mail.trim().toLowerCase() });
         setStep(2);
+        setNotice(response.data?.message || "Verification code sent. Check your email.");
       } else if (step === 2) {
         await verifyEmail({ email: mail, otp });
         setVerified(true);
@@ -41,7 +44,9 @@ export default function Register() {
         window.location.assign("/login");
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Could not continue. Check that the backend is running and try again.");
+      setError(err.response?.data?.message || (err.request
+        ? "Could not reach the server. Check the API URL and try again."
+        : "Could not continue. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -49,9 +54,11 @@ export default function Register() {
 
   const resendOtp = async () => {
     setError("");
+    setNotice("");
     setLoading(true);
     try {
-      await resendVerificationEmail({ email: mail });
+      const response = await resendVerificationEmail({ email: mail });
+      setNotice(response.data?.message || "A new verification code was sent.");
     } catch (err) {
       setError(err.response?.data?.message || "Could not resend verification email.");
     } finally {
@@ -90,6 +97,7 @@ export default function Register() {
             {step === 3 && <div><label className={labelClass} htmlFor="password">Create password</label><input id="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" minLength={8} required placeholder="At least 8 characters" className={inputClass} /><p className="mt-1 text-xs text-slate-500">Your email is verified. Choose a password with at least 8 characters.</p></div>}
 
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            {notice && <p role="status" className="text-sm text-green-700">{notice}</p>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:gap-3">
               {step > 0 && step < 2 && <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="rounded-xl border border-slate-300 px-5 py-2.5 font-semibold text-slate-700">Back</button>}
               <button type="submit" disabled={loading} className={`${buttonClass} min-h-11 flex-1 disabled:cursor-wait disabled:opacity-60`}>
