@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { completePasswordSetup, loginUser, requestPasswordSetup } from "../services/authService";
+import { loginUser } from "../services/authService";
 
 const fieldClass = "h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10";
 
@@ -12,14 +12,10 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [recoveryStep, setRecoveryStep] = useState("");
-  const [recoveryOtp, setRecoveryOtp] = useState("");
 
   const handleChange = (event) => {
     setForm({ ...form, [event.target.name]: event.target.value });
     setError("");
-    setSuccess("");
   };
 
   const handleSubmit = async (event) => {
@@ -33,25 +29,9 @@ export default function Login() {
     } catch (err) {
       const message = err?.response?.data?.message || "Could not sign in. Check your email and password.";
       setError(message);
-      if (message.toLowerCase().includes("password is not set")) setRecoveryStep("request");
     } finally { setLoading(false); }
   };
 
-  const handlePasswordSetup = async (event) => {
-    event.preventDefault(); setLoading(true); setError(""); setSuccess("");
-    try {
-      if (recoveryStep === "request") {
-        await requestPasswordSetup({ email: form.email.trim().toLowerCase() });
-        setRecoveryStep("verify");
-        setSuccess("Verification code sent. Check your email.");
-      } else {
-        await completePasswordSetup({ email: form.email.trim().toLowerCase(), otp: recoveryOtp, password: form.password });
-        setRecoveryStep(""); setRecoveryOtp(""); setForm({ ...form, password: "" });
-        setSuccess("Password set successfully. You can now sign in.");
-      }
-    } catch (err) { setError(err?.response?.data?.message || "Could not complete password setup."); }
-    finally { setLoading(false); }
-  };
 
   return (
     <main className="min-h-screen bg-white lg:grid lg:grid-cols-[1.05fr_0.95fr]">
@@ -80,13 +60,6 @@ export default function Login() {
             <div className="mb-8"><div className="mb-5 hidden lg:block"><BrandMark small /></div><p className="text-sm font-semibold text-blue-600">WELCOME BACK</p><h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Sign in to your account</h2><p className="mt-2 text-sm leading-6 text-slate-500">Enter your details to continue to your workspace.</p></div>
 
             {error && <div role="alert" className="mb-5 flex gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700"><span aria-hidden="true">!</span><span>{error}</span></div>}
-            {success && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-5 text-emerald-700">{success}</div>}
-
-            {recoveryStep && <form onSubmit={handlePasswordSetup} className="mb-6 space-y-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
-              <div><h3 className="text-sm font-semibold text-slate-900">Finish account setup</h3><p className="mt-1 text-xs leading-5 text-slate-600">{recoveryStep === "request" ? "This account needs a password. We’ll send a verification code to your email." : `Enter the code sent to ${form.email}, then create your password.`}</p></div>
-              {recoveryStep === "verify" && <><input aria-label="Verification code" value={recoveryOtp} onChange={(event) => setRecoveryOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} required inputMode="numeric" maxLength={6} placeholder="6 digit verification code" className={fieldClass} /><input aria-label="New password" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required minLength={8} autoComplete="new-password" placeholder="New password (8+ characters)" className={fieldClass} /></>}
-              <div className="flex gap-2"><button type="submit" disabled={loading || !form.email} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{loading ? "Please wait…" : recoveryStep === "request" ? "Send verification code" : "Set password"}</button><button type="button" onClick={() => { setRecoveryStep(""); setRecoveryOtp(""); setError(""); }} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">Cancel</button></div>
-            </form>}
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">Email address</span><input name="email" type="email" required autoComplete="email" value={form.email} onChange={handleChange} placeholder="you@company.com" className={fieldClass} /></label>

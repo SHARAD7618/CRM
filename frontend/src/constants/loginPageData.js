@@ -23,7 +23,5 @@ export const labelClass = "mb-1 block text-sm font-semibold text-slate-800";
 export const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
-export const otpInputClass = inputClass + " text-center text-xl tracking-[0.5em]";
-
 export const buttonClass =
   "w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 font-semibold text-white shadow-md hover:from-blue-700 hover:to-indigo-700";
