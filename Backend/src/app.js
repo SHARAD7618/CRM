@@ -19,9 +19,16 @@ const envOrigins = (process.env.CORS_ORIGINS || "")
 
 const allowedOrigins = new Set([...defaultOrigins, ...envOrigins]);
 
+function isOriginAllowed(origin) {
+  if (!origin) return false;
+  if (allowedOrigins.has(origin)) return true;
+  // Allow this project's Vercel production and preview URLs.
+  return /^https:\/\/crm-9ong(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
+}
+
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && allowedOrigins.has(origin)) {
+  if (origin && isOriginAllowed(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Credentials", "true");
@@ -30,7 +37,7 @@ app.use((req, res, next) => {
   }
 
   if (req.method === "OPTIONS") {
-    if (!origin || !allowedOrigins.has(origin)) {
+    if (!origin || !isOriginAllowed(origin)) {
       return res.status(403).send("Origin not allowed");
     }
     return res.sendStatus(204);
