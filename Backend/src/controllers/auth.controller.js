@@ -69,9 +69,9 @@ export async function register(req, res) {
             },
         })
     } catch (error) {
-        console.error("register error:", error);
+        console.error("register error:", error.message);
         return res.status(500).json({
-            message: "Something went wrong during registration"
+            message: error.message || "Something went wrong during registration"
         })
     }
 }
@@ -93,8 +93,8 @@ export async function resendVerificationEmail(req, res) {
 
         return res.status(200).json({ message: "Verification code sent" });
     } catch (error) {
-        console.error("resend verification email error:", error);
-        return res.status(500).json({ message: "Could not send verification email" });
+        console.error("resend verification email error:", error.message);
+        return res.status(500).json({ message: error.message || "Could not send verification email" });
     }
 }
 
@@ -115,7 +115,7 @@ export async function requestPasswordSetup(req, res) {
         await sendEmail(normalizedEmail, "Complete account setup", `Your verification code is ${otp}`, getOtpHtml(otp));
         return res.status(200).json({ message: "Verification code sent" });
     } catch (error) {
-        console.error("requestPasswordSetup error:", error);
+        console.error("requestPasswordSetup error:", error.message);
         return res.status(500).json({ message: "Could not send verification code" });
     }
 }
