@@ -20,7 +20,7 @@ export default function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setLoading(true); setError(""); setSuccess("");
+    setLoading(true); setError("");
     try {
       const { data } = await loginUser({ email: form.email.trim().toLowerCase(), password: form.password });
       if (data.accessToken) localStorage.setItem("accessToken", data.accessToken);
