@@ -1,17 +1,23 @@
 import express from 'express';
 import morgan from 'morgan';
 import authRouter from './routes/auth.routes.js';
-import cookieParser from 'cookie-parser'
+import cookieParser from 'cookie-parser';
 import leadRouter from './routes/lead.routes.js';
 
 const app = express();
 
-const allowedOrigins = new Set(
-  (process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean)
-);
+const defaultOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://crm-9ong-theta.vercel.app"
+];
+
+const envOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const allowedOrigins = new Set([...defaultOrigins, ...envOrigins]);
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
