@@ -56,10 +56,11 @@ const leadSchema = new mongoose.Schema(
       enum: LEAD_PRIORITIES,
       default: "Medium",
     },
-    notes: {
-      type: String,
-      trim: true,
-    },
+    followUpDate: { type: Date },
+    notes: [{
+      text: { type: String, required: true, trim: true },
+      createdAt: { type: Date, default: Date.now },
+    }],
 
     // CRM information
     assignedTo: {

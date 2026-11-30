@@ -12,7 +12,6 @@ export async function createLead(req, res) {
             industry,
             status,
             priority,
-            notes,
             assignedTo
         } = req.body;
 
@@ -32,7 +31,6 @@ export async function createLead(req, res) {
             industry,
             status,
             priority,
-            notes,
             assignedTo,
             createdBy: req.user._id
         })
@@ -52,6 +50,24 @@ export async function createLead(req, res) {
         return res.status(500).json({
             message: "Something went wrong while creating the lead"
         })
+    }
+}
+
+export async function addLeadNote(req, res) {
+    try {
+        const text = typeof req.body.text === "string" ? req.body.text.trim() : "";
+        if (!text) return res.status(400).json({ message: "Note text is required" });
+        const lead = await leadModel.findOneAndUpdate(
+            { _id: req.params.id, createdBy: req.user._id },
+            { $push: { notes: { text } } },
+            { new: true, runValidators: true }
+        );
+        if (!lead) return res.status(404).json({ message: "Lead not found" });
+        return res.status(200).json({ message: "Note added successfully", lead });
+    } catch (error) {
+        if (error.name === "CastError") return res.status(400).json({ message: "Invalid lead id" });
+        console.error("addLeadNote error:", error);
+        return res.status(500).json({ message: "Something went wrong while adding the note" });
     }
 }
 export async function getLeads(req, res) {
